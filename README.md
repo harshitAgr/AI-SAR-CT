@@ -573,3 +573,32 @@ A slice-wise U-Net corrects shading (cupping) and recovers HU values in narrow-F
 - Limitations: small data set (six patients) and a feasibility-level study; pelvis only, so generalization to other sites is untested; ring artifacts from suboptimal flat-panel calibration are not corrected; the missing information outside the narrow FOV is not recovered; residual CT/CBCT deformation and bowel air differences are assumed negligible; no dosimetric evaluation; HU error depends on patient width (truncation severity).
 --------
 
+<br/>
+<br/>
+
+## 21. ComptoNet: a Compton-map guided deep learning framework for multi-scatter estimation in multi-source stationary CT <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Projection--domain-yellow.svg" alt="Projection-domain">
+Y. Xia et al. *Physics in Medicine & Biology*, 2025. [[doi](https://doi.org/10.1088/1361-6560/adebd7)][[paper](https://arxiv.org/pdf/2501.09986)]
+### Summary
+
+**Key Idea**:
+
+Multi-source stationary CT (MSS-CT) cannot use conventional anti-scatter grids, so projections contain both forward scatter and cross scatter from simultaneously active sources. ComptoNet decouples the two: one network estimates cross scatter, guided by a reference "Compton-map" (the large-angle Compton scatter distribution outside the field of view, computed analytically for a water ball) and by the signal of detector elements not covered by any primary beam, and a second network estimates the remaining forward scatter. The guidance relies on the observation that the Compton-map depends mainly on the CT geometry and only weakly on the scanned object.
+
+**Methodology**:
+
+- Geometry: dual-ring MSS-CT with five equally spaced sources emitting simultaneously; source ring radius 110 cm, detector ring radius 40 cm, detector element size 1.39 mm x 1 mm.
+- Data: MCGPU Monte Carlo simulations (modified for the dual-ring geometry) of 100 voxel phantoms derived from TCIA CT scans (40 head, 30 thorax, 30 abdomen; $256 \times 256 \times 128$ voxels of 1 mm). 60 projections over 360 degrees per phantom, combined in groups of five, give 1200 pairs of scatter-contaminated and scatter-only ring images. Split by phantom: 74 training, 20 validation, 6 test.
+- Cross scatter: Conditional Encoder-Decoder Net (CED-Net) with a frequency attention module, encoder, MLP bottleneck and a guidance mapping decoder that concatenates features of the reference Compton-map and the spare detector data ($110 \times 256 \times 5$). The input total signal has size $250 \times 256$. Loss: MSE.
+- Forward scatter: Frequency U-Net (about 1 million parameters), in which a wavelet-based frequency attention module replaces average pooling of the input. Loss: MAPE.
+- Training: CED-Net for 100 + 200 epochs and Frequency U-Net for 200 + 200 epochs (Adam, learning rate 2e-4, then 2e-5), followed by 200 epochs of end-to-end fine-tuning of the whole framework.
+- The methodology and results listed here are taken from the freely available arXiv version of the paper.
+
+**Results**:
+
+- Total scatter estimation: MAPE of 1.26%, 1.02%, 0.85% and 0.84% for 1e10, 2e10, 5e10 and 8e10 photons per projection.
+- Cross scatter: mean MAPE of 2.84% over the test phantoms. Removing both guidance inputs increased the MSE from 0.83 to 1.79 and the MAPE to 3.92%; removing only one of them gave an MSE of 0.92, which indicates that the two inputs carry overlapping information.
+- Forward scatter: mean MAPE of 4.077% for the Frequency U-Net. A larger U-Net with about 10 million parameters reached a lower mean MAPE (3.812%), but its predictions contained high-frequency artifacts.
+- Reconstruction (8e10 photons): average MSE decreased from $16.3 \times 10^4$ to 444 (99.7% reduction).
+- Limitations: evaluation is on simulated data only, with six test phantoms and a single dual-ring geometry; the authors name validation on real systems and adaptation to other multi-source architectures as future work.
+--------
+
