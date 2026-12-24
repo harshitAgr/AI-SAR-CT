@@ -842,7 +842,7 @@ CLCGAN adds a contrastive learning branch to a CycleGAN to correct CT numbers an
 
 **Methodology**:
 
-- Data: public TCIA dataset of 20 patients with locally advanced non-small cell lung cancer; 10 respiratory phases per patient and 50 slices per phase, i.e. 10,000 4D-CT and 10,000 4D-CBCT slices of $512 \times 512$ pixels. Five cases (2,500 slice pairs) were used for testing.
+- Data: public TCIA dataset of 20 patients with locally advanced non-small cell lung cancer; 10 respiratory phases per patient and 50 slices per phase, i.e. 10,000 4D-CT and 10,000 4D-CBCT slices of $512 \times 512$ pixels. Five cases (2,500 slice pairs), described as untrained, were used for testing; the paper does not state clearly whether they are part of the 20 patients.
 - The 4D-CT was registered to the 4D-CBCT with elastix. The authors describe the training as paired, although the listed loss terms contain no direct voxel-wise comparison between the 4D-sCT and the registered 4D-CT.
 - Network: generators with a three-layer encoder, nine residual blocks and a three-layer decoder; discriminators with four layers. Encoder features pass through a two-layer MLP for the contrastive loss (temperature 0.07).
 - Loss: $L = 2L_{cont} + L_{cyc} + L_{adv} + 0.01L_{freq}$, where $L_{freq}$ is a cycle loss in the Fourier domain.
