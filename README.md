@@ -680,7 +680,7 @@ Scatter is added as an unknown term to the forward model of spectral CT and esti
 
 **Results**:
 
-- Simulation: model A gave no notable improvement over DPS without scatter estimation, model B improved quantification somewhat, and model C gave the lowest RMSE and clearly reduced the bias in both material images. RMSE values are reported only within the figures.
+- Simulation: model A gave no notable improvement over DPS without scatter estimation, model B improved quantification somewhat, and model C gave the lowest RMSE and clearly reduced the bias in both material images. The text does not state the RMSE values.
 - The residual errors of model C were mostly limited to edges with large density transitions, and its scatter estimates agreed well with the Monte Carlo ground truth.
 - Phantom: DPS without scatter estimation showed streaks around the bones in the water image and near the spine in the calcium image; joint estimation with model C reduced them. The prior was trained on patient data but was applicable to the phantom.
 - Limitations: conference paper with one simulated case type and one phantom scan; no numerical metrics for the phantom data; no comparison with other scatter correction methods; the reconstruction is two-dimensional and the Gaussian model covers only the lateral scatter profile.
