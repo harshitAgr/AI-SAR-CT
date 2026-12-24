@@ -138,7 +138,7 @@ This paper proposes a two-stage transfer learning strategy for CBCT scatter corr
 **Methodology**:
 
 - A U-Net architecture with seven downsampling stages predicts 2D scatter ratio maps ($SR = S/T$) from log-normalized projection data at 512×256 pixel resolution (0.784 mm pixel size).
-- Pre-training used approximately 4000 image pairs from geometric (cylindrical) phantom projections of varied diameter and length. Transfer learning required only 250 training pairs per imaging task (about 12 times fewer than pre-training).
+- Pre-training used 5,184 image pairs from 24 cylindrical phantom configurations (varied diameter and length); the abstract states approximately 4000 image pairs for pre-training. Transfer learning required only 250 training pairs per imaging task (about 12 times fewer than pre-training).
 - Loss function: $L = 1 - \text{SSIM}$, optimized with Adam (learning rate $1 \times 10^{-4}$). Pre-training ran for 150 epochs (~6 hours on an NVIDIA RTX 3060); transfer learning converged in ~50 epochs (~5 minutes, ~70× faster).
 - Monte Carlo simulations were generated using fastCAT software to produce ground truth scatter distributions.
 - Evaluated on simulated adult head and pediatric pelvis imaging tasks.
