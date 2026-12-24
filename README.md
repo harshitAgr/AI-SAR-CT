@@ -770,3 +770,33 @@ A small CNN maps scatter-affected CBCT slices to planning CT quality and is trai
 - Limitations: the average gains over the uncorrected CBCT are small (about 5 HU in MAE and 0.4 dB in PSNR); slices were split randomly rather than by patient; the cohort is small; the chest results were evaluated only visually; no dose calculation was performed. The authors suggest more complex generator networks as an improvement.
 --------
 
+<br/>
+<br/>
+
+## 28. Generating synthetic CT from low-dose cone-beam CT by using generative adversarial networks for adaptive radiotherapy <img src="https://img.shields.io/badge/Unsupervised-orange.svg" alt="Unsupervised"> <img src="https://img.shields.io/badge/Image--domain-red.svg" alt="Image-domain">
+L. Gao et al. *Radiation Oncology*, 2021. [[doi](https://doi.org/10.1186/s13014-021-01928-w)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC8515667/)]
+### Summary
+
+**Key Idea**:
+
+An attention-guided GAN (AGGAN) is trained on unpaired thoracic CBCT and CT slices to generate synthetic CT (sCT) from low-dose CBCT acquired with half the usual number of projections. The generator of a cycleGAN is extended with attention masks that separate regions to be changed, such as scatter shading and streaks, from regions to be copied from the input. Unpaired training is chosen because respiratory motion prevents accurate CBCT-CT alignment in the thorax.
+
+**Methodology**:
+
+- Data: 170 thoracic radiotherapy patients (136 training with 12,784 slices, 34 testing with 3,196 slices). Elekta XVI CBCT, 120 kVp, 20 mA, fast protocol with 330 instead of 660 projections. The CT was rigidly registered to the CBCT, and deformably registered for the test set to serve as reference.
+- Preprocessing: HU clipped to [-1000, 1500] and scaled to [-1, 1]; 2D axial slices resized to $256 \times 256$.
+- Generator: shared encoder with 9 residual blocks and two decoder branches that produce 9 content masks and 10 attention masks (9 foreground, 1 background). The output is the sum of the attention-weighted content masks and the background-weighted input CBCT. Discriminator: PatchGAN.
+- Loss: least-squares adversarial loss + 10 x cycle-consistency loss + 5 x identity loss.
+- Training: Adam, learning rate 1e-4 with linear decay after 50 of 100 epochs, batch size 1, NVIDIA RTX 2080 Ti.
+- Baselines: cycleGAN (unpaired) and pix2pix (paired). Dose was evaluated by copying the treatment plans of the 34 test patients to each image set; a CIRS thorax phantom was also scanned.
+
+**Results**:
+
+- Patients, CBCT / pix2pix / cycleGAN / AGGAN: MAE 92.8 / 53.4 / 47.1 / 43.5 HU, SSIM 78.3 / 88.1 / 93.2 / 93.7%, PSNR 21.6 / 26.8 / 28.3 / 29.5 dB. The difference in SSIM between cycleGAN and AGGAN was not statistically significant (p = 0.261).
+- Mean soft tissue CT number: 13.7 HU (CT), -116.7 HU (CBCT), 12.4 HU (AGGAN).
+- 3D gamma passing rates at 1 mm/1%: 50.1% (CBCT), 75.3% (pix2pix), 89.3% (cycleGAN), 91.4% (AGGAN). At 2 mm/2%: 84.4, 96.7, 98.2 and 98.6%.
+- Phantom: MAE of 62.9 HU (CBCT), 62.3 HU (pix2pix), 32.6 HU (cycleGAN) and 23.2 HU (AGGAN); gamma passing rate at 1 mm/1% of 79.8% (CBCT) and 96.5% (AGGAN).
+- Failure cases: pix2pix removed artifacts but damaged bone, airway and lung structures, attributed to misaligned training pairs; cycleGAN preserved anatomy but retained streaks at the chest wall.
+- Limitations: single institution and scanner; training on 2D slices; the patient reference is a deformed CT, so residual registration errors affect the metrics; inference is within one minute per patient, but AGGAN training took 732 h.
+--------
+
