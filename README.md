@@ -659,3 +659,30 @@ A scatter estimation network for industrial CBCT is trained without complete sca
 - Limitations: simulated data only, including the BHA projections; two test objects; industrial parts rather than patient anatomy; no ablation of the augmentation or of the individual loss terms is reported.
 --------
 
+<br/>
+<br/>
+
+## 24. Joint reconstruction and scatter estimation in cone-beam CT using diffusion posterior sampling <img src="https://img.shields.io/badge/Unsupervised-orange.svg" alt="Unsupervised"> <img src="https://img.shields.io/badge/Dual--domain-brightgreen.svg" alt="Dual-domain">
+A. Lorenzon et al. *Proceedings of SPIE Medical Imaging*, 2025. [[doi](https://doi.org/10.1117/12.3047684)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12306231/)]
+### Summary
+
+**Key Idea**:
+
+Scatter is added as an unknown term to the forward model of spectral CT and estimated jointly with the material density images by diffusion posterior sampling (DPS). The diffusion model supplies a prior on scatter-free material images, while a low-dimensional parametric function describes the scatter in each projection. No scatter labels, scatter kernels or Monte Carlo simulations are needed for training, because the network only learns the image prior.
+
+**Methodology**:
+
+- Forward model: $\bar{y} = S\exp(-QAx) + s$, with spectral response $S$, mass attenuation coefficients $Q$, projector $A$, material densities $x$ (water and calcium) and scatter $s$. The reverse diffusion process alternates the learned prior update of $x$ with likelihood updates of both $x$ and $s$.
+- Scatter models as a function of the lateral detector coordinate: (A) one constant for all projections, (B) one constant per projection, (C) one Gaussian per projection with amplitude, center and width as parameters; all are fitted separately for each energy channel.
+- Prior: residual U-Net trained as a DDPM with 1000 time steps on water/calcium image pairs derived from the public CT Lymph Nodes dataset (150 patients, 30,000 chest slices; 25,000 for training and 5,000 for evaluation, split by patient). Adam, learning rate 1e-4, batch size 32, 200 epochs.
+- Sampling is initialized from a filtered backprojection with image-domain decomposition ("jumpstart") to reduce the number of reverse steps.
+- Evaluation: simulated dual-energy scan (80/120 kVp, 720 projections, 1024-pixel detector line) with Monte Carlo scatter and Poisson noise; and an anthropomorphic lung phantom measured on a benchtop CBCT system (80/120 kVp, 720 projections per energy, about 200 mm collimation height at the detector).
+
+**Results**:
+
+- Simulation: model A gave no notable improvement over DPS without scatter estimation, model B improved quantification somewhat, and model C gave the lowest RMSE and clearly reduced the bias in both material images. RMSE values are reported only within the figures.
+- The residual errors of model C were mostly limited to edges with large density transitions, and its scatter estimates agreed well with the Monte Carlo ground truth.
+- Phantom: DPS without scatter estimation showed streaks around the bones in the water image and near the spine in the calcium image; joint estimation with model C reduced them. The prior was trained on patient data but was applicable to the phantom.
+- Limitations: conference paper with one simulated case type and one phantom scan; no numerical metrics for the phantom data; no comparison with other scatter correction methods; the reconstruction is two-dimensional and the Gaussian model covers only the lateral scatter profile.
+--------
+
