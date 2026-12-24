@@ -686,3 +686,31 @@ Scatter is added as an unknown term to the forward model of spectral CT and esti
 - Limitations: conference paper with one simulated case type and one phantom scan; no numerical metrics for the phantom data; no comparison with other scatter correction methods; the reconstruction is two-dimensional and the Gaussian model covers only the lateral scatter profile.
 --------
 
+<br/>
+<br/>
+
+## 25. Joint estimation of scatter distribution and material maps in volumetric dual-layer cone-beam CT <img src="https://img.shields.io/badge/Unsupervised-orange.svg" alt="Unsupervised"> <img src="https://img.shields.io/badge/Dual--domain-brightgreen.svg" alt="Dual-domain">
+X. Jiang et al. *Proceedings of SPIE Medical Imaging*, 2026. [[doi](https://doi.org/10.1117/12.3086291)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13095153/)]
+### Summary
+
+**Key Idea**:
+
+The group's earlier 2D framework for joint scatter and image estimation (article 24 describes a related version) is extended to volumetric one-step material decomposition for dual-energy CBCT with a dual-layer flat-panel detector. Instead of a parametric scatter function, the scatter is obtained at every diffusion step as the low-pass filtered difference between the measured projections and the forward projection of the current denoised volume. The diffusion model thus serves both as anatomical prior for the material maps and as a scatter-free reference for the scatter estimate.
+
+**Methodology**:
+
+- Forward model: $\bar{y} = \hat{S}\exp(-\hat{Q}Ax) + s$, with a pre-calibrated compressed spectral model ($\hat{S}$, $\hat{Q}$) that lowers the memory demand. The projections of the bottom detector layer are registered to the top layer by an affine transform.
+- Scatter update at each time step: $\hat{s} = LF\{y - \hat{S}\exp(-\hat{Q}A\hat{x}_0)\}$, where $LF$ is a low-pass filter applied to the positive residual.
+- Volume update: a 2D diffusion model from earlier work, trained on scatter-free images, is applied slice by slice to the two-channel water/bone volume, followed by Adam iterations on the data consistency term with an L1 gradient penalty in the z-direction for slice continuity (16 ordered subsets).
+- Data: anthropomorphic head phantom on a benchtop system with a CareView 560DE dual-layer detector, using two lateral detector positions to cover the phantom. Volume of $512 \times 512 \times 200$ voxels of 0.5 mm.
+- Comparison: spectral DPS from cone-beam projections with and without joint scatter estimation, with spectral DPS from fan-beam projections as reference.
+
+**Results**:
+
+- Without scatter modeling, water and bone were not separated: bone appeared in the water image and the bone image was strongly biased, although the prior had been trained on scatter-free images.
+- With joint estimation, water and bone were separated, PSNR and SSIM improved, and the decomposition was comparable to the fan-beam reference. The metric values are given only within the figure.
+- The scatter-corrected projection profiles closely matched the fan-beam profiles at 0 degrees; at 90 degrees scatter was slightly underestimated.
+- Cost: 895 s and 15.4 GB with joint scatter estimation, compared with 873 s and 14.4 GB without.
+- Limitations: a single phantom scan; the hyperparameter for the cone-beam reconstructions was selected against the fan-beam reference; the prior is two-dimensional; no comparison with other scatter correction methods. The authors plan 3D diffusion priors and hybrid scatter models.
+--------
+
