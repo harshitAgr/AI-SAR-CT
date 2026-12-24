@@ -602,3 +602,32 @@ Multi-source stationary CT (MSS-CT) cannot use conventional anti-scatter grids, 
 - Limitations: evaluation is on simulated data only, with six test phantoms and a single dual-ring geometry; the authors name validation on real systems and adaptation to other multi-source architectures as future work.
 --------
 
+<br/>
+<br/>
+
+## 22. Scatter rejection and scatter correction for single and multiple exposure static diagnostic CT <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Projection--domain-yellow.svg" alt="Projection-domain">
+A. Heinkele et al. *Medical Physics*, 2026. [[doi](https://doi.org/10.1002/mp.70749)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC13752708/)]
+### Summary
+
+**Key Idea**:
+
+The deep scatter estimation (DSE) U-Net is applied to a simulated 4th generation static CT with full detector and source rings, in which conventional anti-scatter grids (ASGs) cannot be used. The study covers single-, dual- and triple-source exposure and separates two effects of scatter: the artifacts, which DSE can correct, and the additional quantum noise, which no software correction can remove. One-dimensional ASGs in the z-direction are evaluated as a way to limit this noise.
+
+**Methodology**:
+
+- Geometry: source ring radius 600 mm, detector ring radius 450 mm, 12 mm z-coverage at the isocenter (48 mm also studied for the ASG), 120 kV, no bowtie filter.
+- Training data: Monte Carlo simulations (MOCASSIM) of 200 circle scans with 72 projections each (14,400 projections; 90/10% training/validation split): 50 scans of circular water phantoms, 50 of elliptical water phantoms and 100 of the FORBILD thorax phantom, with varying size and position.
+- Test data: FORBILD head phantom, XCAT abdomen phantom and XCAT chest phantom with contrast agent (blood at 300 HU).
+- Network: U-Net with 32 filters in the first layer; the input is the logarithmic projection of the full detector ring, downsampled by a factor of 4, and the output is the scatter in the intensity domain. Loss: scatter-to-primary mean absolute percentage error (SPMAPE) within a 50 cm field of measurement. Adam, learning rate 1e-5, batch size 8, 500 epochs.
+- Variants: 1-view DSE, and 3-view DSE with two additional projections at $\pm 10$ degrees. For multi-source operation (sources 120 degrees apart), a 1-view DSE predicts the sum of forward and cross scatter. The multi-source subtraction uses a 5th order Taylor approximation of the logarithm to avoid overcorrection.
+- Baseline: a kernel-based method (modified Ohnesorge model) optimized on the same training data and loss.
+
+**Results**:
+
+- Single source, MAE uncorrected / kernel-based / 1-view DSE / 3-view DSE: abdomen 21.7 / 3.5 / 1.6 / 1.2 HU, head 22.0 / 3.7 / 1.7 / 1.5 HU, chest 32.5 / 9.2 / 4.5 / 2.1 HU.
+- Abdomen, MAE before and after DSE: 79.2 to 1.9 HU (dual source) and 121.4 to 3.8 HU (triple source). Chest with contrast agent: 113.7 to 7.1 HU (dual source) and 164.1 to 12.4 HU (triple source), with a slight streak remaining at the spine.
+- Noise with ideal scatter correction: the dose increase needed to match a scatter-free scan was 2 / 4 / 6% (16 cm water phantom), 15 / 109 / 207% (32 cm) and 18 / 383 / 824% ($30 \times 40$ cm) for one / two / three sources.
+- A 20 mm high z-direction ASG reduced the scatter-to-primary ratio to below 60% (12 mm detector) and below 40% (48 mm detector) of its original value, and lowered the noise in the corrected images.
+- Limitations: simulation study with an ideal detector response, idealized ASG lamellae and electronic noise neglected in the ASG simulations; no measured or patient data; the ASG results may depend on the scanner geometry. The authors conclude that multi-source operation is mainly suitable for small objects when temporal resolution is critical.
+--------
+
