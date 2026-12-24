@@ -714,3 +714,31 @@ The group's earlier 2D framework for joint scatter and image estimation (article
 - Limitations: a single phantom scan; the hyperparameter for the cone-beam reconstructions was selected against the fan-beam reference; the prior is two-dimensional; no comparison with other scatter correction methods. The authors plan 3D diffusion priors and hybrid scatter models.
 --------
 
+<br/>
+<br/>
+
+## 26. Synthetic CT generation from CBCT images via deep learning <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Image--domain-red.svg" alt="Image-domain">
+L. Chen et al. *Medical Physics*, 2020. [[doi](https://doi.org/10.1002/mp.13978)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7067667/)]
+### Summary
+
+**Key Idea**:
+
+A U-Net (sCTU-net) generates synthetic CT (sCT) with corrected CT numbers from two inputs: the on-treatment CBCT, which provides the current anatomy, and the rigidly registered initial planning CT (pCT), which provides CT number information. Training targets are replanning CTs acquired on the same day as the CBCT, which limits anatomical mismatch in the supervision. The network addresses scatter, cupping and noise together instead of modeling scatter explicitly.
+
+**Methodology**:
+
+- Data: 44 head and neck patients, each with CBCT, initial pCT and a same-day replanning CT deformably registered to the CBCT as reference. 37 patients (2960 slices; 2400 for training and 560 for validation) and 7 test patients (560 slices). Slices of $512 \times 512$ pixels, $0.5112 \times 0.5112 \times 1.9897$ mm voxels.
+- Generalization data: 11 prostate patients, with the deformed pCT as reference because no same-day CT was available.
+- Network: 2D U-Net with a two-channel input, 32 filters in the first layer, 13 further convolutional layers with 6 max-pooling layers in the encoder and 13 convolutional layers with 6 up-sampling layers in the decoder; $3 \times 3$ kernels, ReLU.
+- Loss: $\alpha \cdot MAE + (1-\alpha) \cdot DSSIM$ with $\alpha = 0.75$ and $DSSIM = 1 - SSIM$. Intensities are scaled from [-1000, 3095] HU to [0, 1].
+- Training: Adam, learning rate 1e-5, up to 500 epochs (Keras/TensorFlow), with the model of lowest validation loss selected.
+- Ablations: CBCT-only input against CBCT + pCT input, and MAE, DSSIM and combined losses.
+
+**Results**:
+
+- Head and neck test set, CBCT / pCT / sCT from CBCT only / sCT from CBCT + pCT (combined loss): MAE 44.38 / 32.47 / 21.68 / 18.98 HU, RMSE 126.43 / 105.85 / 65.05 / 60.16 HU, PSNR 27.35 / 27.82 / 32.69 / 33.26 dB, SSIM 0.7109 / 0.8134 / 0.8880 / 0.8911.
+- In three soft tissue ROIs, the mean CT numbers were 100-132 HU in CBCT, 51-55 HU in sCT (CBCT + pCT, combined loss) and 52-54 HU in the reference CT.
+- Pelvis: the CBCT-only head and neck model applied without retraining reduced the MAE from 104.21 to 46.78 HU; fine-tuning on six patients gave 42.40 HU.
+- Limitations: the slices of the 37 training/validation patients were shuffled before splitting, so validation is not separated by patient; the model is 2D; residual misregistration remains between CBCT and same-day CT; same-day CT is rarely available for sites such as the prostate, for which the authors suggest unsupervised training; no dose calculation was performed.
+--------
+
