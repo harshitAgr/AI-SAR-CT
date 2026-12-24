@@ -889,3 +889,33 @@ Values are the mean absolute error inside the patient, averaged over the 6 test 
 - Limitations: simulated data only, with no measured scans; small number of patients; xSSE requires an initial reconstruction; the 3D network was tested only for circle scans, and spiral scans with varying pitch would have to be considered in training.
 --------
 
+<br/>
+<br/>
+
+## 32. Image quality improvement in bowtie-filter-equipped cone-beam CT using a dual-domain neural network <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Dual--domain-brightgreen.svg" alt="Dual-domain">
+S. Yun et al. *Medical Physics*, 2023. [[doi](https://doi.org/10.1002/mp.16693)][[paper](https://aapm.onlinelibrary.wiley.com/doi/pdf/10.1002/mp.16693)]
+### Summary
+
+**Key Idea**:
+
+Bowtie filters in CBCT cause eclipse artifacts through spatially varying beam hardening, and patient scatter adds cupping. This work treats the two effects in separate domains: a projection-domain network compensates for the filter-induced beam hardening, and an image-domain network then reduces the remaining cupping, which is mostly due to scatter. The projection-domain network is trained only on elliptical cylinder phantoms, and frequency splitting restricts its correction to low frequencies so that structural detail is kept.
+
+**Methodology**:
+
+- Projection-domain network: residual U-Net with the object projection and the bowtie-filter air projection as inputs and the projection without bowtie filter as target; MSE loss, Adam, learning rate $5 \times 10^{-5}$, batch size 4. The low frequencies of the output (Gaussian filter, $13 \times 13$ kernel) are combined with the high frequencies of the input projection.
+- Image-domain network: attention U-Net trained with a perceptual loss from four blocks of a pre-trained VGG-16; Adam, learning rate $2 \times 10^{-4}$, batch size 4. Implemented in PyTorch on an NVIDIA RTX 3090.
+- Simulated data (GGEMS Monte Carlo, 110 kVp, offset detector, half-fan bowtie): six elliptical cylinders with 360 views each for the projection domain (1,620 training and 540 validation pairs); five Mayo Clinic abdomen/pelvis patients for the image domain (720 / 240 / 240 slice pairs for training / validation / test, $256 \times 256$ pixels), with scatter-free ground-truth images as targets.
+- Experimental data: three elliptical PMMA phantoms for the projection domain (1,000 training and 200 validation pairs); a head phantom, a leg phantom and a porcine head for the image domain (480 training and 174 validation slice pairs), with slot-scan images (3 mm slot) as nearly scatter-free targets. One human hip scan was used to test generalization.
+- Baseline: an image-domain-only network trained directly on the uncorrected images.
+
+**Results**:
+
+- Simulation, projection domain: RMSE decreased from 0.401 to 0.0065 and SSIM increased from 0.64 to 0.89.
+- Simulation, image domain (input / image-domain-only / dual-domain): perceptual loss 0.234 / 0.0434 / 0.0364, RMSE 0.302 / 0.0574 / 0.0457, SSIM 0.45 / 0.68 / 0.71.
+- Experiment, projection domain: RMSE decreased from 0.227 to 0.0387 and SSIM increased from 0.52 to 0.67.
+- Experiment, image domain: perceptual loss decreased from 0.106 to 0.0131, RMSE from $2.70 \times 10^{-3}$ to $2.19 \times 10^{-4}$, and SSIM increased from 0.30 to 0.89.
+- Human hip scan: contrast-to-noise ratio increased from 8.15 to 18.6.
+- Frequency splitting increased SSIM from 0.38 to 0.64 at similar RMSE (experimental head phantom).
+- Limitations: no reference image was available for the human scan; slot-scan targets still contain slight residual cupping and shading near high-density objects; no separate test set is described for the experimental phantom data; there is no quantitative comparison with conventional scatter or bowtie corrections; errors are not reported in HU.
+--------
+
