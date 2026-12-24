@@ -700,7 +700,7 @@ The group's earlier 2D framework for joint scatter and image estimation (article
 **Methodology**:
 
 - Forward model: $\bar{y} = \hat{S}\exp(-\hat{Q}Ax) + s$, with a pre-calibrated compressed spectral model ($\hat{S}$, $\hat{Q}$) that lowers the memory demand. The projections of the bottom detector layer are registered to the top layer by an affine transform.
-- Scatter update at each time step: $\hat{s} = LF\{y - \hat{S}\exp(-\hat{Q}A\hat{x}_0)\}$, where $LF$ is a low-pass filter applied to the positive residual.
+- Scatter update at each time step: $\hat{s} = LF\lbrace y - \hat{S}\exp(-\hat{Q}A\hat{x}_0) \rbrace$, where $LF$ is a low-pass filter applied to the positive residual.
 - Volume update: a 2D diffusion model from earlier work, trained on scatter-free images, is applied slice by slice to the two-channel water/bone volume, followed by Adam iterations on the data consistency term with an L1 gradient penalty in the z-direction for slice continuity (16 ordered subsets).
 - Data: anthropomorphic head phantom on a benchtop system with a CareView 560DE dual-layer detector, using two lateral detector positions to cover the phantom. Volume of $512 \times 512 \times 200$ voxels of 0.5 mm.
 - Comparison: spectral DPS from cone-beam projections with and without joint scatter estimation, with spectral DPS from fan-beam projections as reference.
@@ -708,7 +708,7 @@ The group's earlier 2D framework for joint scatter and image estimation (article
 **Results**:
 
 - Without scatter modeling, water and bone were not separated: bone appeared in the water image and the bone image was strongly biased, although the prior had been trained on scatter-free images.
-- With joint estimation, water and bone were separated, PSNR and SSIM improved, and the decomposition was comparable to the fan-beam reference. The metric values are given only within the figure.
+- With joint estimation, water and bone were separated, PSNR and SSIM improved, and the decomposition was comparable to the fan-beam reference. The text does not state the metric values.
 - The scatter-corrected projection profiles closely matched the fan-beam profiles at 0 degrees; at 90 degrees scatter was slightly underestimated.
 - Cost: 895 s and 15.4 GB with joint scatter estimation, compared with 873 s and 14.4 GB without.
 - Limitations: a single phantom scan; the hyperparameter for the cone-beam reconstructions was selected against the fan-beam reference; the prior is two-dimensional; no comparison with other scatter correction methods. The authors plan 3D diffusion priors and hybrid scatter models.
