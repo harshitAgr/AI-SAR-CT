@@ -742,3 +742,31 @@ A U-Net (sCTU-net) generates synthetic CT (sCT) with corrected CT numbers from t
 - Limitations: the slices of the 37 training/validation patients were shuffled before splitting, so validation is not separated by patient; the model is 2D; residual misregistration remains between CBCT and same-day CT; same-day CT is rarely available for sites such as the prostate, for which the authors suggest unsupervised training; no dose calculation was performed.
 --------
 
+<br/>
+<br/>
+
+## 27. Contextual loss based artifact removal method on CBCT image <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Image--domain-red.svg" alt="Image-domain">
+S. Xie et al. *Journal of Applied Clinical Medical Physics*, 2020. [[doi](https://doi.org/10.1002/acm2.13084)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC7769412/)]
+### Summary
+
+**Key Idea**:
+
+A small CNN maps scatter-affected CBCT slices to planning CT quality and is trained with a contextual loss instead of a pixel-wise loss. The contextual loss compares sets of VGG19 features by cosine similarity without requiring them to be at the same position, so the CBCT-CT training pairs may remain slightly misaligned after deformable registration.
+
+**Methodology**:
+
+- Data: pelvic scans of 11 patients. Deformable registration of CT to CBCT gave 627 slice pairs of $512 \times 512$ pixels, randomly divided into 499 training, 64 validation and 64 test pairs. A second experiment used 1225 chest CBCT-CT pairs.
+- Network: five-layer CNN with $3 \times 3$ kernels, ReLU and a feature dimension that depends on the image width.
+- Loss: $L(G) = L_{CX}(G(s), s, l_s) + \lambda L_{CX}(G(s), t, l_t)$ with $\lambda = 5$. The first term compares the output with the input CBCT (content, layer conv4_2 of an ImageNet-pretrained VGG19), and the second compares it with the CT (style, layers conv2_2 to conv4_2). Features of conv2_2 are randomly sampled to $80 \times 80$ to limit memory use.
+- Training: Adam, learning rate 1e-4, 300 epochs, TensorFlow, GeForce GTX 1080 Ti.
+- Comparisons: an earlier CNN trained with MSE loss, a DeblurGAN-type network with perceptual loss, and the proposed network trained with L2 or perceptual loss.
+
+**Results**:
+
+- Pelvis test set: MAE decreased from 51.01 to 46.01 HU, PSNR increased from 22.66 to 23.07 dB and SSIM from 0.8749 to 0.8873. The MSE-trained CNN reached 48.34 HU, 19.58 dB and 0.8667, and the DeblurGAN-type network 75.89 HU, 11.41 dB and 0.7493.
+- Mean CT numbers, CBCT / corrected / CT: bone marrow 220.2 / 226.9 / 232.4 HU, skin -186.1 / -148.4 / -140.1 HU.
+- Loss comparison on three slices: MAE of 41.60, 37.49 and 32.18 HU with contextual loss, compared with 45.23, 40.89 and 34.46 HU with L2 loss and 60.67-68.57 HU with perceptual loss.
+- Visually, streaks and cupping were reduced without the blurring seen with the MSE-trained CNN, and the body contour followed the CBCT rather than the planning CT.
+- Limitations: the average gains over the uncorrected CBCT are small (about 5 HU in MAE and 0.4 dB in PSNR); slices were split randomly rather than by patient; the cohort is small; the chest results were evaluated only visually; no dose calculation was performed. The authors suggest more complex generator networks as an improvement.
+--------
+
