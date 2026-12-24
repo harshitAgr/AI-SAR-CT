@@ -800,3 +800,32 @@ An attention-guided GAN (AGGAN) is trained on unpaired thoracic CBCT and CT slic
 - Limitations: single institution and scanner; training on 2D slices; the patient reference is a deformed CT, so residual registration errors affect the metrics; inference is within one minute per patient, but AGGAN training took 732 h.
 --------
 
+<br/>
+<br/>
+
+## 29. CBCT-based synthetic CT generated using CycleGAN with HU correction for adaptive radiotherapy of nasopharyngeal carcinoma <img src="https://img.shields.io/badge/Unsupervised-orange.svg" alt="Unsupervised"> <img src="https://img.shields.io/badge/Image--domain-red.svg" alt="Image-domain">
+C. Jihong et al. *Scientific Reports*, 2023. [[doi](https://doi.org/10.1038/s41598-023-33472-w)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10125979/)]
+### Summary
+
+**Key Idea**:
+
+Phantom-based HU calibration and deep learning are combined in sequence: the CBCT is first corrected with HU-to-electron-density curves measured on a commercial phantom, and a CycleGAN then converts the corrected CBCT into synthetic CT (sCT). Training the same network on uncorrected and on corrected CBCT isolates the effect of the calibration step on residual scatter artifacts, HU accuracy and dose calculation.
+
+**Methodology**:
+
+- Data: 52 nasopharyngeal carcinoma patients with planning CT (Philips Brilliance Big Bore) and CBCT (Elekta XVI, 120 kV, 25 mA); 41 for training (10,824 slices) and 11 for validation (2,904 slices). The CT was rigidly registered and resampled to the CBCT (RCT) and used as reference.
+- HU calibration: a CIRS 062 phantom with inserts of relative electron density 0.20-1.61 was scanned on both systems, and the two HU-density curves were used to correct the CBCT (CBCT_cor).
+- Network: 2D CycleGAN with a generator of encoder, nine ResNet blocks and decoder. Loss: least-squares adversarial loss + 10 x cycle-consistency loss.
+- Preprocessing: masking of non-anatomical structures, clipping to [-1000, 2000] HU, center crop to $256 \times 256$, scaling to [-1, 1].
+- Training: Adam, initial learning rate 0.0002 with linear decay after 20 epochs, batch size 2, 100 epochs. SCT1 denotes the output of the model trained on original CBCT, SCT2 of the model trained on CBCT_cor.
+- Dose evaluation: VMAT plans created on the RCT were recalculated on each image set.
+
+**Results**:
+
+- MAE against RCT inside the body mask: 346.11 +/- 13.58 HU (CBCT), 145.95 +/- 17.64 HU (CBCT_cor), 105.62 +/- 16.08 HU (SCT1), 83.51 +/- 7.71 HU (SCT2). Mean error: 334.80, 101.92, 10.07 and 3.65 HU.
+- Average difference of the dose metrics: 6.5% (CBCT), 2.7% (CBCT_cor), 1.2% (SCT1), 0.6% (SCT2).
+- 3D gamma passing rate at 2 mm/2%: 62.2% (CBCT), 91.1% (CBCT_cor), 95.7% (SCT1), 97.1% (SCT2). At 3 mm/3%: 83.7, 96.3, 97.7 and 98.7%.
+- Both CycleGAN models removed most of the visible scatter artifacts; HU profiles of CBCT and CBCT_cor remained noisy in brain tissue.
+- Limitations: the model is 2D because of memory limits; only rigid registration was used, so anatomical differences between CT and CBCT contribute to the error; the 11 validation patients are also the evaluation cohort, without a separate test set; single institution and a single treatment site.
+--------
+
