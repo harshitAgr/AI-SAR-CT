@@ -631,3 +631,31 @@ The deep scatter estimation (DSE) U-Net is applied to a simulated 4th generation
 - Limitations: simulation study with an ideal detector response, idealized ASG lamellae and electronic noise neglected in the ASG simulations; no measured or patient data; the ASG results may depend on the scanner geometry. The authors conclude that multi-source operation is mainly suitable for small objects when temporal resolution is critical.
 --------
 
+<br/>
+<br/>
+
+## 23. X-Ray Scatter Correction by Deep Semi-supervised Learning of Simulated Projections with Beam-hole Array <img src="https://img.shields.io/badge/Semi--supervised-green.svg" alt="Semi-supervised"> <img src="https://img.shields.io/badge/Projection--domain-yellow.svg" alt="Projection-domain">
+H. Hattori et al. *e-Journal of Nondestructive Testing (iCT 2023)*, 2023. [[doi](https://doi.org/10.58286/27734)][[paper](https://www.ndt.net/article/ctc2023/papers/Contribution_137_final.pdf)]
+### Summary
+
+**Key Idea**:
+
+A scatter estimation network for industrial CBCT is trained without complete scatter-free projections. Instead, a beam-hole array (BHA) placed between object and detector provides nearly scatter-free primary intensities at a sparse set of pixels, and these partial labels supervise the network, while gradient and total variation losses constrain the remaining pixels. Such labels could be acquired on a real scanner, which would avoid the need for accurate scatter simulation. The paper tests the concept on simulated data.
+
+**Methodology**:
+
+- Training pairs: an ordinary projection $I_{p+s}$ and a projection $I_{p,mask}$ acquired through a BHA with $50 \times 50$ holes. In simulation the BHA reduced the mean scatter-to-primary ratio from 0.00795 to 0.000294.
+- Network: the deep scatter estimation (DSE) network with batch normalization added after each convolution; it takes $I_{p+s}$ and outputs the scatter image $I_s$.
+- Loss: $L = L_{MAE} + 0.1 L_{grad} + 0.01 L_{TV1} + 0.01 L_{TV2}$. The MAE is evaluated only at the BHA hole pixels; the gradient loss matches the gradients of the predicted primary to those of the input, since scatter is a low-frequency signal; the TV terms regularize the predicted primary and scatter.
+- Radiologic data augmentation: $I' = \alpha I^{\gamma}$, derived from the Lambert-Beer law, approximates changes of material (Al, Fe, Ti, Cu) and tube voltage (200-450 kV). Flips, rotations, scaling and random crops are also used.
+- Data: aRTist simulations of six CAD parts with 1000 projections each at 200-450 kV. The proposed method was trained on one part (engine cover); the fully supervised baseline was trained on four parts with complete scatter-free images and the MAE loss only. Two aluminum parts (cylinder head, bike pedal) were used for testing.
+- Training: Adam, initial learning rate 1e-4 multiplied by 0.9 every 2000 steps, 100 epochs.
+
+**Results**:
+
+- Cylinder head, MAPE of the reconstruction against scatter-free data: 4.96 (uncorrected), 2.79 (semi-supervised), 1.71 (fully supervised).
+- Bike pedal: 2.00e-2 (uncorrected), 1.68e-2 (semi-supervised), 1.79e-2 (fully supervised).
+- The semi-supervised method was therefore better than the baseline on one of the two test parts and worse on the other, while using one training part instead of four. Surface deviation from the scatter-free data was also reduced on both parts.
+- Limitations: simulated data only, including the BHA projections; two test objects; industrial parts rather than patient anatomy; no ablation of the augmentation or of the individual loss terms is reported.
+--------
+
