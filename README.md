@@ -136,18 +136,18 @@ This paper proposes a two-stage transfer learning strategy for CBCT scatter corr
 **Methodology**:
 
 - A U-Net architecture with seven downsampling stages predicts 2D scatter ratio maps ($SR = S/T$) from log-normalized projection data at 512×256 pixel resolution (0.784 mm pixel size).
-- Pre-training used 5,184 image pairs from 24 cylindrical phantom configurations (varied diameter and length); the abstract states approximately 4000 image pairs for pre-training. Transfer learning required only 250 training pairs per imaging task (about 12 times fewer than pre-training).
-- Loss function: $L = 1 - \text{SSIM}$, optimized with Adam (learning rate $1 \times 10^{-4}$). Pre-training ran for 150 epochs (~6 hours on an NVIDIA RTX 3060); transfer learning converged in ~50 epochs (~5 minutes, ~70× faster).
-- Monte Carlo simulations were generated using fastCAT software to produce ground truth scatter distributions.
+- Pre-training used 5,184 image pairs from 24 cylindrical phantom configurations (six insert layouts, diameters and lengths of 8 and 16 cm), split into 3,628 training, 777 validation and 777 test pairs; the abstract gives approximately 4000 pairs for pre-training. Transfer learning used 250 training and 110 validation pairs per scan, with the bottleneck layers frozen (about 12 times fewer samples than pre-training, according to the authors).
+- Loss function: $L = 1 - \text{SSIM}$, optimized with Adam (learning rate $1 \times 10^{-4}$). Pre-training ran for 150 epochs (~6 hours on an NVIDIA RTX 3060); transfer learning ran for 50 epochs and converged after about 30 (~5 minutes, ~70× faster).
+- Projections with and without scatter were simulated with fastCAT, which uses precomputed Monte Carlo scatter and detector responses.
 - Evaluated on simulated adult head and pediatric pelvis imaging tasks.
 
 **Results**:
 
-- Pre-trained CNN achieved SSIM $\geq$ 0.91 for scatter ratio predictions across all test cases, with the most frequent SSIM range being (0.99, 1.0).
+- Pre-trained CNN achieved SSIM $\geq$ 0.91 for scatter ratio predictions across the pre-training test set, with the most frequent SSIM range being (0.99, 1.0).
 - Task-specific CNNs after transfer learning achieved SSIM $\geq$ 0.93 for both adult head and pediatric pelvis tasks.
-- Reconstructed CBCT images achieved CT number accuracy within $\pm$25 HU ($\pm$2.5%).
+- Images corrected with the task-specific CNNs had slice-wise SSIM above 0.98 against the scatter-free reference for both tasks (read from Fig. 10). Correction with the pre-trained CNN alone left considerable residuals.
 - Pediatric pelvis reconstructions showed lower SSIM than adult head, attributed to greater anatomical complexity.
-- Validation was limited to simulation data only; no real experimental CBCT acquisitions were tested. No direct comparison with existing scatter correction methods was provided.
+- Validation was limited to simulation data only; no real experimental CBCT acquisitions were tested. The simulation software limited phantom size to 16 cm in diameter. No direct comparison with existing scatter correction methods was provided.
 --------
 <br/>
 <br/>
