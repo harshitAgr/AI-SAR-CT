@@ -796,7 +796,7 @@ An attention-guided GAN (AGGAN) is trained on unpaired thoracic CBCT and CT slic
 - Mean soft tissue CT number: 13.7 HU (CT), -116.7 HU (CBCT), 12.4 HU (AGGAN).
 - 3D gamma passing rates at 1 mm/1%: 50.1% (CBCT), 75.3% (pix2pix), 89.3% (cycleGAN), 91.4% (AGGAN). At 2 mm/2%: 84.4, 96.7, 98.2 and 98.6%.
 - Phantom: MAE of 62.9 HU (CBCT), 62.3 HU (pix2pix), 32.6 HU (cycleGAN) and 23.2 HU (AGGAN); gamma passing rate at 1 mm/1% of 79.8% (CBCT) and 96.5% (AGGAN).
-- Failure cases: pix2pix removed artifacts but damaged bone, airway and lung structures, attributed to misaligned training pairs; cycleGAN preserved anatomy but retained streaks at the chest wall.
+- Failure cases: pix2pix removed artifacts but damaged bone, cavity and lung marking structures, attributed to misaligned training pairs; cycleGAN preserved anatomy but retained streaks at the chest wall.
 - Limitations: single institution and scanner; training on 2D slices; the patient reference is a deformed CT, so residual registration errors affect the metrics; inference is within one minute per patient, but AGGAN training took 732 h.
 --------
 
