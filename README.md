@@ -856,3 +856,36 @@ CLCGAN adds a contrastive learning branch to a CycleGAN to correct CT numbers an
 - Limitations: small public dataset with five test cases; limited registration accuracy between 4D-CBCT and 4D-CT; robustness to faster scans with sparser projections was not tested; scatter is corrected only implicitly, together with streak and motion artifacts.
 --------
 
+<br/>
+<br/>
+
+## 31. Deep learning-based forward and cross-scatter correction in dual-source CT <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Projection--domain-yellow.svg" alt="Projection-domain">
+J. Erath et al. *Medical Physics*, 2021. [[doi](https://doi.org/10.1002/mp.15093)][[paper](https://aapm.onlinelibrary.wiley.com/doi/pdf/10.1002/mp.15093)]
+### Summary
+
+**Key Idea**:
+
+This work extends deep scatter estimation (DSE) to dual-source CT, where radiation from one tube also scatters into the detector of the other (cross-scatter). Forward and cross-scatter are estimated by two separate networks (fDSE and xDSE), and the cross-scatter estimate is scaled by the known tube current ratio $\rho$. Because cross-scatter arises mostly at the patient surface, the cross-scatter network is given more information about the patient contour: a single-scatter approximation (xSSE) computed from an initial reconstruction, neighboring projections, or all projections of a circle scan.
+
+**Methodology**:
+
+- Data: Monte Carlo simulations of a Somatom Force geometry (95° between the two threads, 2D anti-scatter grid, bowtie filter) based on clinical CT scans of 22 patients at 14 z-positions each. Split by patient: 14 training, 2 validation, 6 test (7,056 / 1,008 / 3,024 paired samples). Scatter was simulated every 10° and interpolated linearly in between.
+- Network: modified U-Net with 32 filters in the first block. Projections are downsampled from $920 \times 96$ to $512 \times 16$, and the scatter estimate is upsampled bilinearly.
+- Variants: 2D from a single view; 2D with xSSE as a second input; 2D few views (three projections, 10° offset); 3D U-Net on a full 360° circle scan.
+- Loss: scatter-to-primary weighted mean absolute percentage error, $\text{SPMAPE} = \frac{1}{N}\sum \left| \frac{I_{s,MC} - I_{s,DSE}}{I_{prim}} \right|$, compared with MSE.
+- Training: Adam, initial learning rate $10^{-5}$, batch size 100 (2D) or 6 (3D), early stopping, TensorFlow 2.0, NVIDIA GTX 1080 Ti. $\rho$ was drawn at random between 0.25 and 4 for each projection.
+- Baseline: a simulated measurement-based correction that interpolates between the first and last detector rows; the authors note that this is slightly better than real sensors outside the penumbra would be.
+
+**Results**:
+
+Values are the mean absolute error inside the patient, averaged over the 6 test patients.
+
+- Forward scatter at 80 kV: 4.91 HU uncorrected, 0.68 HU (fDSE 2D), 0.62 HU (few views), 0.63 HU (3D), 1.06 HU (measurement-based).
+- Cross-scatter at 80 kV, $\rho = 1$: 7.96 HU uncorrected, 2.22 HU (xDSE 2D), 1.24 HU (2D with xSSE), 1.40 HU (few views), 1.31 HU (3D), 3.19 HU (measurement-based).
+- Total scatter at 80 kV, $\rho = 2$, with fDSE 2D for forward scatter: 17.79 HU uncorrected, 4.86 HU (xDSE 2D), 2.87 HU (xSSE), 3.10 HU (few views), 2.94 HU (3D), 4.90 HU (measurement-based). Single-view xDSE 2D is therefore about equal to the measurement-based correction here, with a higher maximum error (39.58 against 29.32 HU).
+- Dual-energy mode (80/140 kV): 13.23 HU uncorrected, 1.63–2.48 HU for the networks, 4.27 HU (measurement-based).
+- SPMAPE loss gave lower image error than MSE (0.68 against 1.00 HU for forward scatter, 2.22 against 2.46 HU for cross-scatter) and correlated better with the image error.
+- Inference takes about 3 ms per projection.
+- Limitations: simulated data only, with no measured scans; small number of patients; xSSE requires an initial reconstruction; the 3D network was tested only for circle scans, and spiral scans with varying pitch would have to be considered in training.
+--------
+
