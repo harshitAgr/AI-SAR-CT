@@ -829,3 +829,32 @@ Phantom-based HU calibration and deep learning are combined in sequence: the CBC
 - Limitations: the model is 2D because of memory limits; only rigid registration was used, so anatomical differences between CT and CBCT contribute to the error; the 11 validation patients are also the evaluation cohort, without a separate test set; single institution and a single treatment site.
 --------
 
+<br/>
+<br/>
+
+## 30. A 4D-CBCT correction network based on contrastive learning for dose calculation in lung cancer <img src="https://img.shields.io/badge/Supervised-blue.svg" alt="Supervised"> <img src="https://img.shields.io/badge/Image--domain-red.svg" alt="Image-domain">
+N. Cao et al. *Radiation Oncology*, 2024. [[doi](https://doi.org/10.1186/s13014-024-02411-y)][[paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC11321211/)]
+### Summary
+
+**Key Idea**:
+
+CLCGAN adds a contrastive learning branch to a CycleGAN to correct CT numbers and reduce artifacts in 4D-CBCT, where undersampling of each respiratory phase causes streaks in addition to scatter and motion artifacts. The contrastive loss acts on encoder features: features shared by 4D-CBCT and 4D-CT are drawn together, while features associated with streaks are pushed apart, so that the synthetic 4D-CT (4D-sCT) is generated mainly from artifact-free features.
+
+**Methodology**:
+
+- Data: public TCIA dataset of 20 patients with locally advanced non-small cell lung cancer; 10 respiratory phases per patient and 50 slices per phase, i.e. 10,000 4D-CT and 10,000 4D-CBCT slices of $512 \times 512$ pixels. Five cases (2,500 slice pairs) were used for testing.
+- The 4D-CT was registered to the 4D-CBCT with elastix. The authors describe the training as paired, although the listed loss terms contain no direct voxel-wise comparison between the 4D-sCT and the registered 4D-CT.
+- Network: generators with a three-layer encoder, nine residual blocks and a three-layer decoder; discriminators with four layers. Encoder features pass through a two-layer MLP for the contrastive loss (temperature 0.07).
+- Loss: $L = 2L_{cont} + L_{cyc} + L_{adv} + 0.01L_{freq}$, where $L_{freq}$ is a cycle loss in the Fourier domain.
+- Training: Adam, learning rate 0.0002, batch size 1, 100 epochs, PyTorch, NVIDIA A100 (80 GB).
+- Evaluation: image quality against 4D-CT, and dose recalculation of 60 Gy VMAT plans on each image set, reported as relative percentage difference (RPD).
+
+**Results**:
+
+- 4D-CBCT / CycleGAN / CLCGAN: SSIM 0.771 / 0.969 / 0.980 (Table 2; the abstract gives 87% for 4D-CBCT), PSNR 22.31 / 28.73 / 29.15 dB, MAE 220.29 / 74.15 / 70.76 HU, mean error -116.70 / 3.45 / 3.20 HU.
+- Lung tumor region: MAE of 153.45 / 90.44 / 86.71 HU.
+- Dose RPD, 4D-CBCT / CycleGAN / CLCGAN: left lung V5Gy 9.34 / 3.58 / 2.50%, right lung V5Gy 5.68 / 2.14 / 1.84%, PTV D98% 1.46 / 0.76 / 0.60%, spinal cord D2% 3.66 / 0.54 / 0.34%. CycleGAN was better for left lung V20Gy (0.26 against 0.44%) and PTV D2% (0.30 against 0.50%).
+- Failure cases: slight overcorrection, such as streak-related brightening near the pericardium that became brighter in the output; blood vessels inside the heart were not recovered.
+- Limitations: small public dataset with five test cases; limited registration accuracy between 4D-CBCT and 4D-CT; robustness to faster scans with sparser projections was not tested; scatter is corrected only implicitly, together with streak and motion artifacts.
+--------
+
